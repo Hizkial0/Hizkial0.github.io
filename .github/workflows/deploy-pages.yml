@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - website.zip
+      - 'pages-overlay/**'
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
@@ -27,7 +28,12 @@ jobs:
       - name: Check out the portfolio
         uses: actions/checkout@v4
       - name: Prepare website files
-        run: unzip -q website.zip -d _site
+        run: |
+          unzip -q website.zip -d _site
+          # The overlay is built against this archive. A newer full archive takes precedence.
+          if [ "$(git hash-object website.zip)" = "112b7ec447d3a7f62a9765a078b90ea7988906bf" ]; then
+            cp -a pages-overlay/. _site/
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
